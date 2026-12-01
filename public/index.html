@@ -64,7 +64,7 @@ small{color:var(--mut)}
 #instalar{background:var(--input);padding:.7rem}
 #erro{color:var(--verm);min-height:1.2em}
 
-#app{height:100%;display:grid;grid-template-columns:280px 1fr 240px;grid-template-rows:1fr}
+#app{height:100%;display:grid;grid-template-columns:280px 1fr 240px;grid-template-rows:minmax(0,1fr)}
 #rail{background:var(--rail);padding:12px 0;display:flex;flex-direction:column;align-items:center}
 #rail .av{width:48px;height:48px;background:var(--pampa);font-size:1.3rem;border-radius:16px;position:relative}
 #rail .av::before{content:"";position:absolute;left:-12px;top:12px;width:4px;height:24px;background:#fff;border-radius:0 4px 4px 0}
@@ -178,8 +178,15 @@ small{color:var(--mut)}
 #top{animation:topin .3s ease-out}
 @keyframes topin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#cfg,#cfg *,#stage,#chatw,#musicw,#videow,#top{animation:none!important}}
-#tmeter{position:relative;height:12px;background:var(--input);border-radius:6px;overflow:hidden}
-#tmBar{height:100%;width:0;background:#7a7f87;transition:width .06s linear}#tmBar.open{background:var(--verde)}
+#tmeter,#pmeter{position:relative;height:12px;background:var(--input);border-radius:6px;overflow:hidden}
+#tmBar,#pmBar{height:100%;width:0;background:#7a7f87;transition:width .06s linear}#tmBar.open,#pmBar.open{background:var(--verde)}
+.pmw{display:grid;gap:8px}
+.pmw .ck{display:flex;gap:8px;align-items:center;font-size:.8rem;cursor:pointer;color:var(--txt)}
+#vmenu .pmw .ck input{width:auto;padding:0;margin:0}
+.pmw small{color:var(--mut);line-height:1.3}
+.pmw .pmr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#vmenu .pmr .sec{padding:8px 6px;font-size:.8rem}
+.pmw hr{border:0;border-top:1px solid color-mix(in srgb,var(--txt) 12%,transparent);margin:2px 0;width:100%}
 #cfgtabs{background:var(--side);width:270px;flex:none;padding:48px 14px 20px 22px;display:flex;flex-direction:column;gap:2px;overflow:auto}
 #cfgtabs h4{margin:20px 10px 6px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 #cfgtabs h4:first-child{margin-top:0}
@@ -428,6 +435,10 @@ select{background:var(--input);border:0;border-radius:6px;padding:.6rem;color:in
 #loginc img.logo{width:150px;height:auto;margin:0 auto;border-radius:0;background:none}
 #rail img{width:48px;height:48px;border-radius:0;object-fit:contain}
 #mem{background:var(--side);padding:12px 8px;overflow:auto;border-left:1px solid color-mix(in srgb,var(--txt) 9%,transparent)}
+#mem,html body.mod #mem{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--txt) 22%,transparent) transparent}
+#mem::-webkit-scrollbar{width:8px}
+#mem::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--txt) 16%,transparent);background-clip:padding-box;border:2px solid transparent;border-radius:999px}
+#mem:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--txt) 32%,transparent);background-clip:padding-box;border:2px solid transparent}
 #mem h3{margin:4px 8px 8px;font-size:.75rem;color:var(--mut);text-transform:uppercase}
 .u{display:flex;align-items:center;gap:10px;padding:10px 10px;min-height:64px;margin-bottom:6px;border-radius:8px;background-size:cover;background-position:center}
 .u:hover{background-color:var(--hover)}
@@ -993,6 +1004,7 @@ body.natal .mem .av::after,body.natal .u .av::after,body.natal #meav::after{cont
       <div class="vb">
         <button id="bCam" title="Câmera">📷</button>
         <button id="bTela" title="Compartilhar tela">🖥️</button>
+        <button id="bFx" title="Efeitos de voz">🎭</button>
         <button id="bTrocar" title="Trocar a tela / janela que você está transmitindo" hidden>🔄</button>
         <button id="bQual" title="Mudar a qualidade da transmissão (720p/1080p, 30/60 fps)" hidden>⚙️</button>
         <button id="bSom" title="Soundboard: tocar um som para todo mundo na chamada">🎵</button>
@@ -1620,6 +1632,7 @@ const P = {
   plus: '<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>',
   smile: '<path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 17.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>',
   x: '<path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>',
+  fx: '<path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/>',
   down: '<path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/>',
   sig: '<rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1"/>',
   speaker: '<path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>',
@@ -1647,7 +1660,7 @@ const P = {
 };
 const svg = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>';
 function ico(n) { const s = document.createElement('span'); s.className = 'ico'; s.innerHTML = svg(n); return s; }
-[['#bCam', 'cam'], ['#bTela', 'screen'], ['#bTrocar', 'swap'], ['#bQual', 'tune'], ['#bSair', 'phone'], ['#bMic', 'mic'], ['#bDeaf', 'head'], ['#bCfg', 'gear'], ['#aMic', 'down'], ['#aDeaf', 'down'], ['#sig', 'sig'], ['#bAnexo', 'plus'], ['#bFig', 'smile'], ['#bSom', 'music']]
+[['#bCam', 'cam'], ['#bTela', 'screen'], ['#bFx', 'fx'], ['#bTrocar', 'swap'], ['#bQual', 'tune'], ['#bSair', 'phone'], ['#bMic', 'mic'], ['#bDeaf', 'head'], ['#bCfg', 'gear'], ['#aMic', 'down'], ['#aDeaf', 'down'], ['#sig', 'sig'], ['#bAnexo', 'plus'], ['#bFig', 'smile'], ['#bSom', 'music']]
   .forEach(([s, n]) => { const b = $(s); b.classList.add('ico'); b.innerHTML = svg(n); });
 
 // ---------- áudio: saída, volume do app e sons ----------
@@ -1770,8 +1783,8 @@ setInterval(() => {
     const dk = cfg.duck && !aecOn && t - (lastVoice[id] || 0) < 450 ? .07 : 1;
     if (dk !== sa.cur) { sa.cur = dk; sa.g.gain.setTargetAtTime(dk, ac.currentTime, dk < 1 ? .015 : .3); }
   }
-  if (!$('#cfg').hidden) drawMeter();
-  if (tm.on) { const vs = document.querySelector('#cfgbody section[data-p=voz]'); if ($('#cfg').hidden || (vs && vs.hidden)) tmStop(); }   // saiu da aba de voz: fecha o teste
+  if (!$('#cfg').hidden || document.querySelector('#pmBar')) drawMeter();
+  if (tm.on && !tm.pop) { const vs = document.querySelector('#cfgbody section[data-p=voz]'); if ($('#cfg').hidden || (vs && vs.hidden)) tmStop(); }   // saiu da aba de voz: fecha o teste
 }, 80);
 
 
@@ -2677,7 +2690,7 @@ function actLines(u, rich) {
   return out;
 }
 function renderMem() {
-  const b = $('#mem'); b.replaceChildren();
+  const b = $('#mem'), keepSc = b.scrollTop; b.replaceChildren();
   const h = document.createElement('h3'); h.textContent = 'Online — ' + st.users.length; b.append(h);
   st.users.forEach(u => {
     const d = document.createElement('div'); d.className = 'u'; const t = document.createElement('div');
@@ -2705,6 +2718,7 @@ function renderMem() {
       b.append(d);
     });
   }
+  b.scrollTop = keepSc;   // não volta para o topo a cada atualização da lista
 }
 function agoTxt(t) {   // "há 5 min", "há 3 h", "há 2 dias" (usa a hora do servidor)
   const s = Math.max(0, Math.round((Date.now() + (typeof clkOff === 'number' ? clkOff : 0) - t) / 1000));
@@ -4212,7 +4226,7 @@ function buildFx(m, kind) {   // devolve { i: entrada, o: saída, stop } ou null
   return { i, o, stop() { oscs.forEach(x => { try { x.stop(); } catch {} }); [...nodes, ...oscs].forEach(n => { try { n.disconnect(); } catch {} }); } };
 }
 // ---------- teste do microfone ----------
-let tm = { on: false, own: false, rec: false, prev: null };
+let tm = { on: false, own: false, rec: false, pop: false, prev: null };
 function micRelease() {   // fecha o microfone que o teste abriu (fora de chamada)
   const m = mic; if (!m) return;
   try { m.raw.getTracks().forEach(t => t.stop()); } catch {}
@@ -4220,23 +4234,25 @@ function micRelease() {   // fecha o microfone que o teste abriu (fora de chamad
   if (m.fx) { try { m.fx.stop(); } catch {} }
   mic = null; micTried = false; micLvl = {}; S.mic = tm.prev || new MediaStream();
 }
-function tmPaint() {
-  const g = $('#tmGo'); if (!g) return;
-  g.textContent = tm.on ? '⏹ Parar o teste' : '🎙️ Testar microfone';
-  $('#tmBox').hidden = !tm.on; $('#tmRec').disabled = tm.rec;
-  $('#tmRec').textContent = tm.rec ? '⏺ Gravando… fale agora' : '⏺ Gravar 5s e ouvir';
+function tmPaint() {   // atualiza o teste nas Configurações (tm...) e no menu do microfone (pm...)
+  ['tm', 'pm'].forEach(p => {
+    const g = $('#' + p + 'Go'); if (!g) return;
+    g.textContent = tm.on ? '⏹ Parar o teste' : '🎙️ Testar microfone';
+    $('#' + p + 'Box').hidden = !tm.on; $('#' + p + 'Rec').disabled = tm.rec;
+    $('#' + p + 'Rec').textContent = tm.rec ? '⏺ Gravando… fale agora' : '⏺ Gravar 5s e ouvir';
+  });
 }
-async function tmStart() {
+async function tmStart(pop) {
   if (!mic) {
     const prev = S.mic;
     try { await initMic(); micTried = true; tm.own = true; tm.prev = prev; }
     catch (e) { console.error(e); toast('Não consegui abrir o microfone. Confira a permissão.'); return; }
   }
-  tm.on = true; $('#tmLive').checked = false; tmPaint();
+  tm.on = true; tm.pop = !!pop; $('#tmLive').checked = false; { const pl = $('#pmLive'); if (pl) pl.checked = false; } if (mic && mic.mon) mic.mon.gain.value = 0; tmPaint();
 }
 function tmStop() {
   if (!tm.on) return;
-  tm.on = false; tm.rec = false;
+  tm.on = false; tm.rec = false; tm.pop = false;
   if (mic && mic.mon) mic.mon.gain.value = 0;
   if (tm.own && !cur) micRelease();
   tm.own = false; tmPaint();
@@ -4375,6 +4391,7 @@ document.addEventListener('mouseleave', () => { tip.hidden = true; });
 function popMenu(btn, build) {
   const had = $('#vmenu') && $('#vmenu').dataset.o === btn.id; $('#vmenu')?.remove(); if (had) return;
   const m = document.createElement('div'); m.id = 'vmenu'; m.dataset.o = btn.id; build(m); document.body.append(m);
+  const ob = new MutationObserver(() => { if (!m.isConnected) { ob.disconnect(); m.dispatchEvent(new Event('vclose')); } }); ob.observe(document.body, { childList: true });
   const r = btn.getBoundingClientRect();
   m.style.left = Math.max(4, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
   m.style.top = Math.max(4, r.top - m.offsetHeight - 8) + 'px';
@@ -4442,10 +4459,33 @@ function cfgBtn(m) {
   const b = document.createElement('button'); b.className = 'sec'; b.textContent = 'Configurações de voz';
   b.onclick = () => { m.remove(); $('#bCfg').click(); tab('voz'); }; return b;
 }
-$('#aMic').onclick = () => popMenu($('#aMic'), m => {
+function micTestBox(m) {   // teste do microfone dentro do menu: barra, "me ouvir ao vivo" e gravar 5s (igual ao Discord)
+  const w = document.createElement('div'); w.className = 'pmw';
+  w.innerHTML = '<hr><div class="vfxh"><span>Teste de microfone</span></div>' +
+    '<div id="pmeter"><div id="pmBar"></div></div>' +
+    '<button type="button" class="sec" id="pmGo">🎙️ Testar microfone</button>' +
+    '<div id="pmBox" hidden class="pmw">' +
+      '<small id="pmSt">Fale algo: a barra tem que mexer.</small>' +
+      '<label class="ck"><input type="checkbox" id="pmLive"> Me ouvir ao vivo</label>' +
+      '<small>Use fone de ouvido para se ouvir ao vivo, senão dá microfonia.</small>' +
+      '<button type="button" class="sec" id="pmRec">⏺ Gravar 5s e ouvir</button>' +
+    '</div><hr>';
+  const q = s => w.querySelector(s);
+  q('#pmGo').onclick = () => tm.on ? tmStop() : tmStart(true);
+  q('#pmRec').onclick = tmRecord;
+  q('#pmLive').onchange = e => { if (mic && mic.mon) mic.mon.gain.value = e.target.checked ? 1 : 0; };
+  m.addEventListener('vclose', () => { if (tm.on && tm.pop) tmStop(); });   // fechou o menu: fecha o teste
+  return w;
+}
+$('#aMic').onclick = () => { popMenu($('#aMic'), m => {
   const t = document.createElement('b'); t.textContent = 'Microfone'; m.classList.add('vw');
   m.append(t, devSel('audioinput', cfg.mic, v => { cfg.mic = v; saveCfg(); applyMic(); }),
-    volRow('Volume do microfone', cfg.micv, v => { cfg.micv = v; saveCfg(); if (mic) mic.gain.gain.value = v; }), vfxRow(), cfgBtn(m));
+    volRow('Volume do microfone', cfg.micv, v => { cfg.micv = v; saveCfg(); if (mic) mic.gain.gain.value = v; }), micTestBox(m), cfgBtn(m));
+}); tmPaint(); };
+$('#bFx').onclick = () => popMenu($('#bFx'), m => {   // efeitos de voz: botão próprio na barra da chamada
+  m.classList.add('vw');
+  const dica = document.createElement('small'); dica.style.color = 'var(--mut)'; dica.textContent = 'Para se ouvir com o efeito, use "Testar microfone" no menu da setinha do microfone.';
+  m.append(vfxRow(), dica, cfgBtn(m));
 });
 $('#aDeaf').onclick = () => popMenu($('#aDeaf'), m => {
   const t = document.createElement('b'); t.textContent = 'Áudio';
@@ -4749,7 +4789,7 @@ function fillVoz() {
   const vs = $('#vfxSel'); if (!vs.firstChild) vs.append(vfxGrid(k => { setVfx(k); if (k !== 'none' && !tm.on) toast('Efeito ligado! Use "Testar microfone" para se ouvir.'); })); paintVfx(); tmPaint();
 }
 function drawMeter() {
-  const tb = $('#tmBar'); if (tb) { const pt = v => Math.max(0, Math.min(100, (20 * Math.log10(v + 1e-6) + 80) * 100 / 80)); tb.style.width = tm.on ? pt(micLvl.l || 0) + '%' : '0'; tb.classList.toggle('open', !!(tm.on && micLvl.o)); }
+  ['tmBar', 'pmBar'].forEach(id => { const tb = $('#' + id); if (tb) { const pt = v => Math.max(0, Math.min(100, (20 * Math.log10(v + 1e-6) + 80) * 100 / 80)); tb.style.width = tm.on ? pt(micLvl.l || 0) + '%' : '0'; tb.classList.toggle('open', !!(tm.on && micLvl.o)); } });
   const b = $('#meterBar'); if (!b) return;
   const pc = v => Math.max(0, Math.min(100, (20 * Math.log10(v + 1e-6) + 80) * 100 / 80));   // -80..0 dB
   b.style.width = pc(micLvl.l || 0) + '%'; b.classList.toggle('open', !!micLvl.o);
