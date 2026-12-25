@@ -132,6 +132,7 @@ small{color:var(--mut)}
 .tile .nm{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;align-items:center;gap:6px;background:#000b;padding:2px 8px;border-radius:6px;font-size:.85rem;color:#fff;z-index:2;overflow:hidden;white-space:nowrap}
 .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--fala,var(--blur));opacity:0;pointer-events:none;z-index:3}
 .tile.speaking::after{animation:piscaB .9s ease-in-out infinite}
+.tile.s::after{display:none}   /* transmissão de tela não ganha a borda de quem está falando */
 .av.speaking{animation:pisca .9s ease-in-out infinite}
 @keyframes pisca{0%,100%{box-shadow:0 0 0 2px var(--fala,var(--blur)),0 0 10px 2px var(--fala,var(--blur))}50%{box-shadow:0 0 0 2px color-mix(in srgb,var(--fala,var(--blur)) 35%,transparent),0 0 2px 0 transparent}}
 @keyframes piscaB{0%,100%{opacity:1}50%{opacity:.3}}
@@ -3204,7 +3205,6 @@ function volMenu(e, name) {
 function onTrack(id, e) {
   const s = e.streams[0]; if (!s) return;
   const p = peers[id], kind = (p && p.meta && p.meta[s.id]) || (e.track.kind === 'video' ? 'cam' : 'mic');
-  if (kind === 'screen') try { e.receiver.jitterBufferTarget = 300; } catch {}   // quem assiste guarda 0,3 s de folga para engolir os picos
   if (e.track.kind === 'audio') {
     const k = 'a-' + id + '-' + s.id;
     if (!document.getElementById(k)) {
@@ -3294,15 +3294,13 @@ function sqNow() { return SQ[cfg.sq] || SQ['720p30']; }
 async function applyShareQ() {
   const t = S.screen.getVideoTracks()[0]; if (!t) return;
   const [w, h, fps, br] = sqNow();
-  const q = [w, h, fps].join();   // só mexe na captura quando a qualidade muda
-  if (t._q !== q) try { await t.applyConstraints({ width: { ideal: w, max: w }, height: { ideal: h, max: h }, frameRate: { ideal: fps, max: fps } }); t._q = q; } catch (e) { console.warn('qualidade', e); }
+  try { await t.applyConstraints({ width: { ideal: w, max: w }, height: { ideal: h, max: h }, frameRate: { ideal: fps, max: fps } }); } catch (e) { console.warn('qualidade', e); }
   for (const p of Object.values(peers)) for (const sn of (p.snd.screen || [])) {
     if (!sn || !sn.track || sn.track.kind !== 'video') continue;
     try {
       const pr = sn.getParameters(); if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}];
-      const en = pr.encodings[0]; if (en.maxBitrate === br && en.maxFramerate === fps && pr.degradationPreference === 'maintain-framerate') continue;   // já está certo, não mexe
       pr.encodings[0].maxBitrate = br; pr.encodings[0].maxFramerate = fps; pr.encodings[0].scaleResolutionDownBy = 1;
-      pr.degradationPreference = 'maintain-framerate'; pr.encodings[0].priority = 'high'; pr.encodings[0].networkPriority = 'high';   // em cena de ação prefere perder um pouco de nitidez a travar
+      pr.degradationPreference = 'maintain-resolution'; pr.encodings[0].priority = 'high'; pr.encodings[0].networkPriority = 'high';   // prefere perder fps a borrar a imagem
       await sn.setParameters(pr);
     } catch (e) { console.warn('bitrate', e); }
   }
